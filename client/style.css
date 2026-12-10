@@ -60,3 +60,25 @@ button#clearBtn{background:transparent;color:var(--muted);box-shadow:none;border
 }
 
 .pane-header button{font-size:13px}
+/* Wider right side: editor 60%, output + AI 40% */
+.workspace { display: flex; }
+.editor-container { flex: 3; min-width: 0; }
+.output-container {
+  flex: 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Wrap long lines instead of scrolling sideways */
+.output-container .output {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* Output gets a smaller share, AI answer gets more room */
+#output { flex: 1; }
+#aiPanel { flex: 2; }

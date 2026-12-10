@@ -1,6 +1,7 @@
 let editor;
 let currentLanguage = "javascript";
-
+let lastOutput = "";   // remembers the last run result, used by "Fix Error"
+const API_BASE = "http://localhost:3000";
 require.config({ paths: { vs: 'https://unpkg.com/monaco-editor/min/vs' } });
 
 const languageExamples = {
@@ -43,11 +44,13 @@ function runCode() {
     body: JSON.stringify({ code, language: currentLanguage })
   })
     .then(res => res.json())
-    .then(data => {
-      document.getElementById("output").innerText = data.output || '';
+        .then(data => {
+      lastOutput = data.output || '';
+      document.getElementById("output").innerText = lastOutput;
     })
     .catch(err => {
-      document.getElementById("output").innerText = String(err);
+      lastOutput = String(err);
+      document.getElementById("output").innerText = lastOutput;
     })
     .finally(() => {
       runBtn.disabled = false;
@@ -57,4 +60,36 @@ function runCode() {
 
 function clearOutput(){
   document.getElementById('output').innerText = '';
+}
+
+async function askAI(mode) {
+  const panel = document.getElementById('aiPanel');
+  const buttons = [document.getElementById('explainBtn'), document.getElementById('fixBtn')];
+
+  if (mode === 'fix' && !lastOutput.trim()) {
+    panel.innerText = 'Run your code first so I can see the error.';
+    return;
+  }
+
+  buttons.forEach(b => b.disabled = true);
+  panel.innerText = 'Thinking...';
+
+  try {
+    const res = await fetch(`${API_BASE}/api/ai`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode,
+        code: editor.getValue(),
+        language: currentLanguage,
+        error: mode === 'fix' ? lastOutput : ''
+      })
+    });
+    const data = await res.json();
+    panel.innerText = data.answer || data.error || 'No response.';
+  } catch (err) {
+    panel.innerText = 'Could not reach the server.';
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+  }
 }
