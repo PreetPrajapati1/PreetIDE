@@ -78,11 +78,6 @@ node server/server.js
 http://localhost:3000
 ```
 
-## 📸 Preview
-
-![PreetIDE Screenshot](https://github.com/user-attachments/assets/fb91b096-4457-4422-bbb4-2a2cca7e3f06)
-
-
 ## ⚠️ Disclaimer
 
 This project executes code on the server using child processes.
